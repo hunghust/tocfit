@@ -1,0 +1,11 @@
+# Không copy vào Docker image
+.git
+.gitignore
+.env
+.env.example
+*.sql
+*.md
+.vscode
+.idea
+Dockerfile
+.dockerignore

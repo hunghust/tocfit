@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý lịch đặt - Salon</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .appointment-card {
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            border: none;
+            border-radius: 12px;
+            background: white;
+        }
+        .appointment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+        .card-header-custom {
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            padding: 15px 20px;
+        }
+        .status-pending, .status-chờ.xác.nhận {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 2px solid #ffeeba;
+            display: inline-block;
+        }
+        .status-confirmed, .status-đã.xác.nhận {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 2px solid #c3e6cb;
+            display: inline-block;
+        }
+        .status-cancelled, .status-đã.huỷ {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 2px solid #f5c6cb;
+            display: inline-block;
+        }
+        .status-waiting-customer, .status-chờ.khách.hàng.xác.nhận.thanh.toán {
+            background-color: #cce5ff;
+            color: #004085;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 2px solid #b8daff;
+            display: inline-block;
+        }
+        .status-error, .status-khách.hàng.báo.lỗi.về.thông.tin.thanh.toán {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 2px solid #ffeeba;
+            display: inline-block;
+        }
+        .status-paid, .status-đã.xác.nhận.thanh.toán {
+            background-color: #28a745;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 2px solid #218838;
+            display: inline-block;
+        }
+        .info-row {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            color: #6c757d;
+            font-weight: 600;
+            margin-right: 15px;
+            min-width: 120px;
+            display: inline-block;
+        }
+        .info-value {
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        .services-container {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+        .service-item {
+            background: white;
+            padding: 10px 15px;
+            margin: 5px 0;
+            border-radius: 6px;
+            display: block;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+        .service-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(5px);
+        }
+        .services-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 5px;
+        }
+        .card-actions {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #eee;
+        }
+        .btn-custom-confirm {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 25px;
+            box-shadow: 0 2px 5px rgba(40, 167, 69, 0.2);
+            transition: all 0.3s ease;
+        }
+        .btn-custom-confirm:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+            background: linear-gradient(45deg, #218838, #1ba87e);
+        }
+        .btn-custom-cancel {
+            background: linear-gradient(45deg, #dc3545, #ff4444);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 25px;
+            box-shadow: 0 2px 5px rgba(220, 53, 69, 0.2);
+            transition: all 0.3s ease;
+        }
+        .btn-custom-cancel:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+            background: linear-gradient(45deg, #c82333, #ff0000);
+        }
+        .page-header {
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .amount-input-container {
+            position: relative;
+        }
+        .amount-input-container::after {
+            content: 'đ';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        .amount-in-words {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .btn-loading {
+            position: relative;
+            color: transparent !important;
+        }
+        .btn-loading::after {
+            content: "";
+            position: absolute;
+            width: 1rem;
+            height: 1rem;
+            top: calc(50% - 0.5rem);
+            left: calc(50% - 0.5rem);
+            border: 2px solid #fff;
+            border-radius: 50%;
+            border-right-color: transparent;
+            animation: spin 0.75s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="page-header">
+            <h2 class="mb-0">Quản lý lịch đặt</h2>
+        </div>
+        <div id="appointments-container">
+            <!-- Appointments will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Modal xác nhận lịch -->
+    <div class="modal fade" id="confirmModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Xác nhận lịch đặt</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Bạn có chắc chắn muốn xác nhận lịch đặt này?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Quay lại</button>
+                    <button type="button" class="btn btn-primary" id="confirmAppointment">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal huỷ lịch -->
+    <div class="modal fade" id="cancelModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Huỷ lịch đặt</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="cancelReason">Lý do huỷ lịch:</label>
+                        <textarea class="form-control" id="cancelReason" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Quay lại</button>
+                    <button type="button" class="btn btn-danger" id="cancelAppointment">Xác nhận huỷ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận thanh toán - ĐÃ CẬP NHẬT -->
+    <div class="modal fade" id="paymentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Xác nhận khách hàng thanh toán dịch vụ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="serviceDone" class="form-label">Dịch vụ khách hàng đã thực hiện</label>
+                        <textarea class="form-control" id="serviceDone" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="paymentAmount" class="form-label">Số tiền cần thanh toán</label>
+                        <div class="amount-input-container">
+                            <input type="number" class="form-control" id="paymentAmount" required>
+                        </div>
+                        <div class="amount-in-words" id="amountInWords">Bằng chữ: </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Quay lại</button>
+                    <button type="button" class="btn btn-primary" id="confirmPayment">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận thanh toán lần cuối -->
+    <div class="modal fade" id="finalConfirmPaymentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Xác nhận thanh toán</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Xác nhận khách hàng thanh toán với những thông tin này?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Quay lại</button>
+                    <button type="button" class="btn btn-primary" id="finalConfirmPayment">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            await checkAuthAndLoadData();
+            setInterval(checkAuthAndLoadData, 60000);
+
+            // Thêm sự kiện để reset modal khi đóng
+            const paymentModal = document.getElementById('paymentModal');
+            paymentModal.addEventListener('hidden.bs.modal', function (event) {
+                // Chỉ reset khi không phải đang mở modal xác nhận cuối
+                if (!document.getElementById('finalConfirmPaymentModal').classList.contains('show')) {
+                    resetPaymentModal();
+                }
+            });
+        });
+
+        let currentAppointmentId = null;
+
+        // Hàm reset modal thanh toán
+        function resetPaymentModal() {
+            document.getElementById('paymentAmount').value = '';
+            document.getElementById('serviceDone').value = '';
+            document.getElementById('amountInWords').textContent = 'Bằng chữ: ';
+        }
+
+        async function checkAuthAndLoadData() {
+            try {
+                const sessionResponse = await fetch('check_session.php');
+                const sessionData = await sessionResponse.json();
+                
+                const isLocalStorageValid = localStorage.getItem('isSalonLoggedIn') === 'true' && 
+                                          localStorage.getItem('salonVerificationCode');
+                                          
+                if (!sessionData.salonLoggedIn || !isLocalStorageValid) {
+                    localStorage.removeItem('isSalonLoggedIn');
+                    localStorage.removeItem('salonVerificationCode');
+                    localStorage.removeItem('salonName');
+                    window.location.href = 'salon-login.html';
+                    return;
+                }
+                
+                await loadAppointments();
+                
+            } catch (error) {
+                console.error('Error checking authentication:', error);
+                window.location.href = 'salon-login.html';
+            }
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
+        }
+
+        function formatTime(timeStr) {
+            return timeStr.substring(0, 5);
+        }
+
+        function formatNumber(number) {
+            return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function formatServices(services) {
+            return services.split('\n').map(service => 
+                `<div class="service-item">
+                    ${service.trim()}
+                </div>`
+            ).join('');
+        }
+
+        async function loadAppointments() {
+            try {
+                const response = await fetch('get_appointments.php');
+                if (!response.ok) throw new Error('Failed to fetch appointments');
+                
+                const appointments = await response.json();
+                const container = document.getElementById('appointments-container');
+                container.innerHTML = '';
+                
+                appointments.forEach(appointment => {
+                    const card = createAppointmentCard(appointment);
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error loading appointments:', error);
+                alert('Có lỗi khi tải danh sách lịch đặt. Vui lòng thử lại sau.');
+            }
+        }
+
+        function createAppointmentCard(appointment) {
+            const div = document.createElement('div');
+            div.className = 'col-12 mb-3';
+
+            let paymentInfo = '';
+            // Chỉ hiển thị thông tin thanh toán khi đã xác nhận thanh toán
+            if (appointment.status === 'Đã xác nhận thanh toán' && appointment.payment_amount) {
+                paymentInfo = `
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-money-bill me-2"></i>Số tiền đã thanh toán:</span>
+                        <span class="info-value">${formatNumber(appointment.payment_amount)} đ</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label"><i class="fas fa-clipboard-list me-2"></i>Dịch vụ đã thực hiện:</span>
+                        <div class="services-container">
+                            <div class="services-grid">
+                                ${formatServices(appointment.service_done || '')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            div.innerHTML = `
+                <div class="card appointment-card">
+                    <div class="card-header-custom">
+                        <h5 class="card-title mb-0">Lịch đặt ${appointment.appointment_code}</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-user me-2"></i>Khách hàng:</span>
+                            <span class="info-value">${appointment.customer_name}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-phone me-2"></i>Số điện thoại:</span>
+                            <span class="info-value">${appointment.phone}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-calendar me-2"></i>Ngày đặt:</span>
+                            <span class="info-value">${formatDate(appointment.appointment_date)}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-clock me-2"></i>Giờ đặt:</span>
+                            <span class="info-value">${formatTime(appointment.appointment_time)}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-list me-2"></i>Dịch vụ:</span>
+                            <div class="services-container">
+                                <div class="services-grid">
+                                    ${formatServices(appointment.service)}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+    <span class="info-label"><i class="fas fa-comment-dots me-2"></i>Yêu cầu đặc biệt:</span>
+    <span class="info-value">${appointment.extra_require ? appointment.extra_require : 'Không có'}</span>
+</div>
+                        <div class="info-row">
+                            <span class="info-label"><i class="fas fa-tag me-2"></i>Trạng thái:</span>
+                            <span class="info-value">
+                                <span class="status-${appointment.status.toLowerCase().replace(/\s+/g, '-')}">${appointment.status}</span>
+                            </span>
+                        </div>
+                        ${paymentInfo}
+
+                        ${['Chờ xác nhận', 'Đã thay đổi lịch, chờ xác nhận'].includes(appointment.status) ? `
+                            <div class="card-actions">
+                                <button class="btn btn-custom-confirm me-2" 
+                                    onclick="showConfirmModal(${appointment.id})">
+                                    <i class="fas fa-check me-1"></i> Xác nhận
+                                </button>
+                                <button class="btn btn-custom-cancel" 
+                                    onclick="showCancelModal(${appointment.id})">
+                                    <i class="fas fa-times me-1"></i> Huỷ lịch
+                                </button>
+                            </div>
+                        ` : ''}
+                        ${['Đã xác nhận', 'Khách hàng báo lỗi về thông tin thanh toán'].includes(appointment.status) ? `
+                            <div class="card-actions">
+                                <button class="btn btn-custom-confirm" 
+                                    onclick="showPaymentModal(${appointment.id})">
+                                    <i class="fas fa-money-bill me-1"></i> Xác nhận thanh toán
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+
+        function showConfirmModal(appointmentId) {
+            currentAppointmentId = appointmentId;
+            const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+            modal.show();
+        }
+
+        function showCancelModal(appointmentId) {
+            currentAppointmentId = appointmentId;
+            document.getElementById('cancelReason').value = '';
+            const modal = new bootstrap.Modal(document.getElementById('cancelModal'));
+            modal.show();
+        }
+
+        function showPaymentModal(appointmentId) {
+            currentAppointmentId = appointmentId;
+            resetPaymentModal(); // Reset modal khi mở
+            const modal = new bootstrap.Modal(document.getElementById('paymentModal'));
+            modal.show();
+        }
+
+        // Xử lý xác nhận lịch
+       // Xử lý xác nhận lịch
+document.getElementById('confirmAppointment').addEventListener('click', async function() {
+    if (!currentAppointmentId) return;
+    
+    // Thêm trạng thái loading
+    const confirmButton = this;
+    confirmButton.disabled = true;
+    confirmButton.classList.add('btn-loading');
+    
+    try {
+        const response = await fetch('update_appointment_status.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                appointment_id: currentAppointmentId,
+                status: 'Đã xác nhận'
+            })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('confirmModal'));
+            modal.hide();
+            await loadAppointments();
+        } else {
+            throw new Error(data.message || 'Có lỗi xảy ra khi xác nhận lịch đặt');
+        }
+    } catch (error) {
+        console.error('Error confirming appointment:', error);
+        alert(error.message || 'Có lỗi xảy ra khi xác nhận lịch đặt');
+    } finally {
+        // Bỏ trạng thái loading
+        confirmButton.disabled = false;
+        confirmButton.classList.remove('btn-loading');
+    }
+});
+
+        // Xử lý huỷ lịch
+       // Xử lý huỷ lịch
+document.getElementById('cancelAppointment').addEventListener('click', async function() {
+    const cancelReason = document.getElementById('cancelReason').value.trim();
+    if (!cancelReason) {
+        alert('Vui lòng nhập lý do huỷ lịch!');
+        return;
+    }
+    
+    if (!currentAppointmentId) return;
+    
+    // Thêm trạng thái loading
+    const cancelButton = this;
+    cancelButton.disabled = true;
+    cancelButton.classList.add('btn-loading');
+    
+    try {
+        const response = await fetch('update_appointment_status.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                appointment_id: currentAppointmentId,
+                status: 'Đã huỷ từ phía salon',
+                notes: cancelReason
+            })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('cancelModal'));
+            modal.hide();
+            await loadAppointments();
+        } else {
+            throw new Error(data.message || 'Có lỗi xảy ra khi huỷ lịch đặt');
+        }
+    } catch (error) {
+        console.error('Error canceling appointment:', error);
+        alert(error.message || 'Có lỗi xảy ra khi huỷ lịch đặt');
+    } finally {
+        // Bỏ trạng thái loading
+        cancelButton.disabled = false;
+        cancelButton.classList.remove('btn-loading');
+    }
+});
+
+        // Xử lý chuyển số thành chữ
+        document.getElementById('paymentAmount').addEventListener('input', async function(e) {
+            const amount = e.target.value.trim();
+            if (!amount) {
+                document.getElementById('amountInWords').textContent = 'Bằng chữ: ';
+                return;
+            }
+
+            try {
+                const response = await fetch(`number_to_words.php?number=${amount}`);
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('amountInWords').textContent = 'Bằng chữ: ' + data.words;
+                }
+            } catch (error) {
+                console.error('Error converting number to words:', error);
+            }
+        });
+
+        // Xử lý xác nhận thanh toán
+        document.getElementById('confirmPayment').addEventListener('click', async function() {
+            const amount = document.getElementById('paymentAmount').value.trim();
+            const serviceDone = document.getElementById('serviceDone').value.trim();
+            
+            if (!amount) {
+                alert('Vui lòng nhập số tiền thanh toán!');
+                return;
+            }
+            
+            if (!serviceDone) {
+                alert('Vui lòng nhập dịch vụ khách hàng đã thực hiện!');
+                return;
+            }
+
+            const paymentModal = bootstrap.Modal.getInstance(document.getElementById('paymentModal'));
+            const finalConfirmModal = new bootstrap.Modal(document.getElementById('finalConfirmPaymentModal'));
+            finalConfirmModal.show();
+            setTimeout(() => {
+                paymentModal.hide();
+            }, 150);
+        });
+
+        // Xử lý xác nhận thanh toán cuối cùng
+        document.getElementById('finalConfirmPayment').addEventListener('click', async function() {
+            const confirmButton = this;
+            
+            // Thêm class loading và disable nút
+            confirmButton.disabled = true;
+            confirmButton.classList.add('btn-loading');
+            
+            try {
+                // Cập nhật trạng thái và thông tin thanh toán
+                const response = await fetch('update_appointment_status.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        appointment_id: currentAppointmentId,
+                        status: 'Đã xác nhận thanh toán',
+                        payment_amount: document.getElementById('paymentAmount').value,
+                        service_done: document.getElementById('serviceDone').value
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('finalConfirmPaymentModal'));
+                    modal.hide();
+                    await loadAppointments();
+                } else {
+                    throw new Error(data.message || 'Có lỗi xảy ra khi xác nhận thanh toán');
+                }
+            } catch (error) {
+                console.error('Error confirming payment:', error);
+                alert(error.message || 'Có lỗi xảy ra khi xác nhận thanh toán');
+            } finally {
+                // Bỏ loading và enable lại nút
+                confirmButton.disabled = false;
+                confirmButton.classList.remove('btn-loading');
+            }
+        });
+
+        // Thêm handler cho việc đóng modal thanh toán cuối cùng
+        document.getElementById('finalConfirmPaymentModal').addEventListener('hidden.bs.modal', function () {
+            resetPaymentModal();
+            // Đảm bảo nút không còn trạng thái loading khi đóng modal
+            const confirmButton = document.getElementById('finalConfirmPayment');
+            confirmButton.disabled = false;
+            confirmButton.classList.remove('btn-loading');
+        });
+        // Reset trạng thái nút khi đóng modal xác nhận
+document.getElementById('confirmModal').addEventListener('hidden.bs.modal', function () {
+    const confirmButton = document.getElementById('confirmAppointment');
+    confirmButton.disabled = false;
+    confirmButton.classList.remove('btn-loading');
+});
+
+// Reset trạng thái nút khi đóng modal huỷ lịch
+document.getElementById('cancelModal').addEventListener('hidden.bs.modal', function () {
+    const cancelButton = document.getElementById('cancelAppointment');
+    cancelButton.disabled = false;
+    cancelButton.classList.remove('btn-loading');
+});
+    </script>
+</body>
+</html>

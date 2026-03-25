@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch đặt của bạn</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #F5F6F8;
+            --accent-color: #34C759;
+            --danger-color: #FF3B30;
+            --warning-color: #FF9500;
+            --text-primary: #1C1C1E;
+            --text-secondary: #6C757D;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-primary);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), #6C5CE7);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 25px 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card {
+            background-color: white;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+        }
+
+        .salon-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .appointment-code {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .appointment-code-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+        }
+
+        .service-section {
+            background-color: var(--secondary-color);
+            border-radius: 15px;
+            padding: 1.2rem;
+            margin: 1rem 0;
+        }
+
+        .service-item {
+            background-color: white;
+            border-radius: 25px;
+            padding: 0.6rem 1.2rem;
+            margin: 0.3rem;
+            display: inline-block;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .status-active {
+            background-color: rgba(52, 199, 89, 0.1);
+            color: var(--accent-color);
+        }
+
+        .status-cancelled {
+            background-color: rgba(255, 59, 48, 0.1);
+            color: var(--danger-color);
+        }
+
+        .status-pending {
+            background-color: rgba(255, 149, 0, 0.1);
+            color: var(--warning-color);
+        }
+
+        .appointment-info p {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .appointment-info .label {
+            font-weight: 500;
+            margin: 0 0.5rem;
+            color: var(--text-primary);
+            min-width: 80px;
+        }
+
+        .note-section {
+            background-color: #FFF9C4;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .note-section h6 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .btn {
+            border-radius: 12px;
+            padding: 0.8rem 1.5rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            border: none;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                margin: 1rem;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 0.5rem 0;
+            }
+            .btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+    
+    .btn i {
+        font-size: 0.875rem;
+    }
+        }
+        .spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spinner-border .75s linear infinite;
+}
+
+@keyframes spinner-border {
+    to { transform: rotate(360deg); }
+}
+
+.btn .btn-text {
+    margin-left: 0.5rem;
+}
+
+.btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+.extra-require-section {
+    background-color: #F0F8FF;
+    border-radius: 15px;
+    padding: 1.2rem;
+    margin: 1rem 0;
+}
+
+@media (max-width: 768px) {
+    .extra-require-section {
+        padding: 1rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <div class="container">
+            <h1 class="text-center mb-2">LỊCH ĐẶT CỦA BẠN</h1>
+            <p class="text-center mb-0 text-white-50">Quản lí và theo dõi các lịch đặt của bạn dễ dàng với TOCFIT! </p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="appointments-list" class="mb-5">
+            <!-- Appointments will be loaded dynamically -->
+        </div>
+    </div>
+
+    <!-- Cancel Appointment Modal -->
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cancelModalLabel">Huỷ lịch đặt</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Bạn có chắc muốn huỷ lịch đặt này?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Quay lại</button>
+                    <button type="button" class="btn btn-danger" id="confirmCancel">Huỷ lịch</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reschedule Appointment Modal -->
+    <div class="modal fade" id="rescheduleModal" tabindex="-1" aria-labelledby="rescheduleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rescheduleModalLabel">Đổi lịch đặt</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="rescheduleForm">
+                        <div class="mb-3">
+                            <label for="newDateDropdown" class="form-label">Chọn ngày đặt mới</label>
+                            <select class="form-select" id="newDateDropdown">
+                                <!-- Date options will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newTimeDropdown" class="form-label">Chọn giờ đặt mới </label>
+                            <select class="form-select" id="newTimeDropdown">
+                                <!-- Time options will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Chọn dịch vụ mới (nếu bạn không thay đổi dịch vụ đã chọn, bạn có thể bỏ qua phần này):</label>
+                            <div id="servicesContainer" class="service-list">
+                                <!-- Services will be populated dynamically -->
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Quay lại</button>
+                    <button type="button" class="btn btn-primary" id="submitReschedule">Đổi lịch</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reschedule Confirmation Modal -->
+    <div class="modal fade" id="rescheduleConfirmModal" tabindex="-1" aria-labelledby="rescheduleConfirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rescheduleConfirmModalLabel">Xác nhận đổi lịch</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Bạn có chắc muốn đổi lịch đặt với những thông tin này?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Quay lại</button>
+                    <button type="button" class="btn btn-primary" id="confirmReschedule">Đổi lịch</button>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+   <script>
+document.addEventListener('DOMContentLoaded', async function() {
+    const sessionValid = await checkSession();
+    if (!sessionValid) {
+        window.location.href = 'customer-login.html';
+        return;
+    }
+
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    const userId = localStorage.getItem('userId');
+
+    if (!isLoggedIn || !userId) {
+        window.location.href = 'customer-login.html';
+        return;
+    }
+
+    loadAppointments();
+});
+
+async function checkSession() {
+    try {
+        const response = await fetch('check_session.php');
+        const data = await response.json();
+        
+        if (!data.customerLoggedIn) {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            return false;
+        }
+        
+        return true;
+    } catch (error) {
+        console.error('Error checking session:', error);
+        return false;
+    }
+}
+
+setInterval(async () => {
+    const sessionValid = await checkSession();
+    if (!sessionValid) {
+        window.location.href = 'customer-login.html';
+    }
+}, 60000);
+
+function getStatusIcon(status) {
+    if (status === 'Đã thanh toán' || status === 'Đã xác nhận thanh toán') {
+        return 'bi-check-circle-fill';
+    }
+    return 'bi-circle-fill';
+}
+
+function getStatusBadgeClass(status) {
+    if (status.includes('Đã huỷ') || status === 'Khách hàng báo lỗi về thông tin thanh toán') {
+        return 'status-cancelled';
+    } else if (status === 'Chờ xác nhận' || status === 'Đã thay đổi lịch, chờ xác nhận' || status === 'Chờ khách hàng xác nhận thanh toán') {
+        return 'status-pending';
+    } else {
+        return 'status-active';
+    }
+}
+
+function showActionButtons(status) {
+    return status !== 'Đã huỷ từ phía salon' && 
+           status !== 'Đã huỷ từ phía khách hàng' && 
+           status !== 'Đã thanh toán' &&
+           status !== 'Đã xác nhận thanh toán';
+}
+
+function showPaymentConfirmButton(status) {
+    return false;
+}
+
+function formatServices(services) {
+    return services.split('\n').map(service => 
+        `<span class="service-item">${service.trim()}</span>`
+    ).join('');
+}
+
+function loadAppointments() {
+    const appointmentsList = document.getElementById('appointments-list');
+    let selectedAppointmentId = null;
+    let currentSalonId = null;
+    let currentRescheduleData = null;
+    let originalService = null;
+
+    fetch('fetch-appointments.php')
+        .then(response => response.json())
+        .then(data => {
+            if (data.length === 0) {
+                appointmentsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-calendar-x"></i>
+                        <h3>No Appointments Found</h3>
+                        <p>You don't have any appointments scheduled yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            appointmentsList.innerHTML = data.map(app => {
+                const statusClass = getStatusBadgeClass(app.status);
+                const statusIcon = getStatusIcon(app.status);
+                const showButtons = showActionButtons(app.status);
+
+                return `
+                   <div class="card" data-services="${app.service}" data-id="${app.id}">
+                        <div class="card-header">
+                            <h5 class="salon-name">${app.salon_name}</h5>
+                            <div>
+                                <span class="appointment-code-label">Mã lịch đặt:</span>
+                                <span class="appointment-code">${app.appointment_code}</span>
+                            </div>
+                            <span class="status-badge ${statusClass}">
+                                <i class="bi ${statusIcon} me-2"></i>${app.status}
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="appointment-info">
+                                <p>
+                                    <i class="bi bi-calendar-event"></i>
+                                    <span class="label">Ngày đặt:</span>
+                                   ${app.appointment_date}
+                                </p>
+                                <p>
+                                    <i class="bi bi-clock"></i>
+                                    <span class="label">Giờ đặt:</span>
+                                    ${app.appointment_time}
+                                </p>
+                            </div>
+                            <div class="service-section">
+                                <h6 class="mb-3">Dịch vụ đã chọn:</h6>
+                                ${formatServices(app.service)}
+                            </div>
+                            ${app.extra_require ? `
+    <div class="extra-require-section">
+        <h6 class="mb-3">Yêu cầu đặc biệt:</h6>
+        <p class="mb-0">${app.extra_require}</p>
+    </div>
+` : ''}
+                            ${app.notes ? `
+                                <div class="note-section">
+                                    <h6><i class="bi bi-info-circle me-2"></i>Ghi chú:</h6>
+                                    <p class="mb-0">${app.notes}</p>
+                                </div>
+                            ` : ''}
+                            ${showButtons ? `
+                                <div class="d-flex gap-2 mt-3">
+                                    <button class="btn btn-danger" onclick="cancelAppointment(${app.id})">
+                                        <i class="bi bi-x-circle me-2"></i>Huỷ lịch
+                                    </button>
+                                    <button class="btn btn-primary" onclick="rescheduleAppointment(${app.id}, '${app.salon_id}')">
+                                        <i class="bi bi-calendar2-plus me-2"></i>Đổi lịch
+                                    </button>
+                                </div>
+                            ` : ''}
+                            
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        });
+
+    window.cancelAppointment = function(id) {
+        selectedAppointmentId = id;
+        const cancelModal = new bootstrap.Modal(document.getElementById('cancelModal'));
+        cancelModal.show();
+    };
+
+    window.rescheduleAppointment = function(id, salonId) {
+        selectedAppointmentId = id;
+        currentSalonId = salonId;
+        
+        // Store original service
+        const appointmentCard = document.querySelector(`.card[data-id="${id}"]`);
+        originalService = appointmentCard ? appointmentCard.dataset.services : '';
+
+        // Reset service checkboxes
+        fetchSalonServices(salonId).then(() => {
+            const checkboxes = document.querySelectorAll('.service-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        });
+
+        const newDateDropdown = document.getElementById('newDateDropdown');
+        newDateDropdown.innerHTML = '';
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        today.setDate(today.getDate() + 1);
+
+        const maxDate = new Date(today);
+        maxDate.setDate(today.getDate() + 14);
+
+        for (let d = new Date(today); d <= maxDate; d.setDate(d.getDate() + 1)) {
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            
+            const displayDate = `${dd}/${mm}/${yyyy}`;
+            const dateValue = `${yyyy}-${mm}-${dd}`;
+            
+            newDateDropdown.innerHTML += `<option value="${dateValue}">${displayDate}</option>`;
+        }
+
+       fetch(`get_opening_hours.php?salon_id=${salonId}`)
+    .then(response => response.json())
+    .then(hours => {
+        const newTimeDropdown = document.getElementById('newTimeDropdown');
+        newTimeDropdown.innerHTML = '';
+
+        // Phân tích cả giờ và phút từ chuỗi giờ mở cửa và đóng cửa
+        const openTimeParts = hours.open_hour.split(':');
+        const closeTimeParts = hours.close_hour.split(':');
+        
+        // Chuyển đổi thành phút
+        const openMinutes = parseInt(openTimeParts[0], 10) * 60 + (openTimeParts.length > 1 ? parseInt(openTimeParts[1], 10) : 0);
+        const closeMinutes = parseInt(closeTimeParts[0], 10) * 60 + (closeTimeParts.length > 1 ? parseInt(closeTimeParts[1], 10) : 0);
+
+        // Tạo các slot thời gian với bước 30 phút
+        for (let currentMinutes = openMinutes; currentMinutes <= closeMinutes; currentMinutes += 30) {
+            const hour = Math.floor(currentMinutes / 60);
+            const minute = currentMinutes % 60;
+            const timeValue = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+            newTimeDropdown.innerHTML += `<option value="${timeValue}">${timeValue}</option>`;
+        }
+    });
+
+        const rescheduleModal = new bootstrap.Modal(document.getElementById('rescheduleModal'));
+        rescheduleModal.show();
+    };
+
+   
+
+    function fetchSalonServices(salonId) {
+        return fetch(`get-salon-services.php?salon_id=${salonId}`)
+            .then(response => response.json())
+            .then(services => {
+                const servicesContainer = document.getElementById('servicesContainer');
+                servicesContainer.innerHTML = services.map(service => `
+                    <div class="form-check">
+                        <input class="form-check-input service-checkbox" type="checkbox" 
+                               value="${service.name}" id="service-${service.id}">
+                        <label class="form-check-label" for="service-${service.id}">
+                            ${service.name}
+                        </label>
+                    </div>
+                `).join('');
+            });
+    }
+
+   document.getElementById('confirmCancel').addEventListener('click', function() {
+    if (selectedAppointmentId) {
+        // Thay đổi nút thành trạng thái loading
+        const button = document.getElementById('confirmCancel');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<span class="spinner"></span><span class="btn-text">Đang xử lý...</span>';
+        button.disabled = true;
+        
+        fetch('cancel-appointment.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                id: selectedAppointmentId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const appointmentCard = document.querySelector(`.card[data-id="${selectedAppointmentId}"]`);
+                if (appointmentCard) {
+                    const statusBadge = appointmentCard.querySelector('.status-badge');
+                    statusBadge.className = 'status-badge status-cancelled';
+                    statusBadge.innerHTML = '<i class="bi bi-circle-fill me-2"></i>Đã huỷ từ phía khách hàng';
+                    
+                    const buttonContainer = appointmentCard.querySelector('.d-flex.gap-2');
+                    if (buttonContainer) {
+                        buttonContainer.remove();
+                    }
+                }
+                bootstrap.Modal.getInstance(document.getElementById('cancelModal')).hide();
+            }
+            // Khôi phục trạng thái nút
+            button.innerHTML = originalText;
+            button.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            // Khôi phục trạng thái nút trong trường hợp lỗi
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+    }
+});
+
+    document.getElementById('submitReschedule').addEventListener('click', function() {
+        const newDate = document.getElementById('newDateDropdown').value;
+        const newTime = document.getElementById('newTimeDropdown').value;
+        
+        // Get checked services or use original services if none checked
+        const checkedServices = Array.from(document.querySelectorAll('.service-checkbox:checked'))
+            .map(checkbox => checkbox.value);
+        
+        const selectedServices = checkedServices.length > 0 
+            ? checkedServices.join('\n')
+            : originalService;
+
+        currentRescheduleData = {
+            id: selectedAppointmentId,
+            date: newDate,
+            time: newTime,
+            service: selectedServices
+        };
+
+        bootstrap.Modal.getInstance(document.getElementById('rescheduleModal')).hide();
+        const confirmModal = new bootstrap.Modal(document.getElementById('rescheduleConfirmModal'));
+        confirmModal.show();
+    });
+
+   document.getElementById('confirmReschedule').addEventListener('click', function() {
+    if (currentRescheduleData) {
+        // Thay đổi nút thành trạng thái loading
+        const button = document.getElementById('confirmReschedule');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<span class="spinner"></span><span class="btn-text">Đang xử lý...</span>';
+        button.disabled = true;
+        
+        fetch('reschedule-appointment.php', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json' 
+            },
+            body: JSON.stringify(currentRescheduleData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const appointmentCard = document.querySelector(`.card[data-id="${currentRescheduleData.id}"]`);
+                if (appointmentCard) {
+                    const dateParts = currentRescheduleData.date.split('-');
+                    const formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+                    
+                    const dateInfo = appointmentCard.querySelector('.appointment-info p:nth-child(1)');
+                    const timeInfo = appointmentCard.querySelector('.appointment-info p:nth-child(2)');
+                    
+                    if (dateInfo) {
+                        dateInfo.innerHTML = `
+                            <i class="bi bi-calendar-event"></i>
+                            <span class="label">Ngày đặt:</span>
+                            ${formattedDate}
+                        `;
+                    }
+                    
+                    if (timeInfo) {
+                        timeInfo.innerHTML = `
+                            <i class="bi bi-clock"></i>
+                            <span class="label">Giờ đặt:</span>
+                            ${currentRescheduleData.time}
+                        `;
+                    }
+                    
+                    const statusBadge = appointmentCard.querySelector('.status-badge');
+                    statusBadge.className = 'status-badge status-pending';
+                    statusBadge.innerHTML = '<i class="bi bi-circle-fill me-2"></i>Đã thay đổi lịch, chờ xác nhận';
+                    
+                    // Update service display and dataset
+                    appointmentCard.dataset.services = currentRescheduleData.service;
+                    const serviceSection = appointmentCard.querySelector('.service-section');
+                    serviceSection.innerHTML = `
+                        <h6 class="mb-3">Dịch vụ đã chọn:</h6>
+                        ${formatServices(currentRescheduleData.service)}
+                    `;
+                }
+                bootstrap.Modal.getInstance(document.getElementById('rescheduleConfirmModal')).hide();
+            }
+            // Khôi phục trạng thái nút
+            button.innerHTML = originalText;
+            button.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            // Khôi phục trạng thái nút trong trường hợp lỗi
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+    }
+});
+
+   
+
+  
+
+  
+    
+}
+</script>
+</body>
+</html>

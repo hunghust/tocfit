@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Sách Salon</title>
+    <meta name="description" content="Salon làm tóc đẹp,uy tín tại Hà Nội,các quận Hoàn Kiếm,Ba Đình,Đống Đa,Hoàng Mai,Thanh Xuân">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 2rem;
+        }
+        .salon-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .salon-item {
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            gap: 15px;
+            overflow: visible;
+            padding-bottom: 60px;
+        }
+        .salon-item img {
+            width: 180px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s ease; /* Thêm hiệu ứng chuyển động */
+        }
+        .salon-item img:hover {
+            transform: scale(1.05); /* Hiệu ứng phóng to khi hover */
+        }
+        .salon-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            hyphens: auto;
+        }
+        .image-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 180px;
+        }
+        .image-gallery img {
+            width: 100%;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s ease; /* Thêm hiệu ứng chuyển động */
+        }
+        .image-gallery img:hover {
+            transform: scale(1.05); /* Hiệu ứng phóng to khi hover */
+        }
+        .last-image {
+    position: relative;
+    width: 100%; /* Giữ nguyên chiều rộng */
+    height: 80px; /* Đồng bộ với chiều cao của các hình ảnh trên */
+}
+.last-image img {
+    width: 100%;
+    height: 100%; /* Đồng bộ chiều cao */
+    object-fit: cover; /* Đảm bảo hình ảnh không bị méo */
+    border-radius: 10px;
+}
+.view-all-overlay {
+    position: absolute;
+    top: 0; /* Đặt overlay che toàn bộ hình ảnh */
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+       /* CSS cho modal hiển thị ảnh */
+/* Modal hiển thị tất cả hình ảnh */
+/* Modal hiển thị tất cả hình ảnh */
+.image-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow-y: auto; /* Thêm overflow-y */
+}
+
+/* Nội dung bên trong modal */
+.modal-content {
+    position: relative;
+    width: 90%;
+    max-width: 1200px;
+    max-height: 90vh; /* Thay height thành max-height */
+    min-height: 50vh; /* Thêm min-height để đảm bảo modal không quá nhỏ */
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Header cố định của modal */
+.modal-header {
+    background: white;
+    padding: 20px;
+    border-radius: 10px 10px 0 0;
+    position: relative;
+    z-index: 3;
+}
+
+/* Phần nội dung cuộn */
+.modal-scrollable-content {
+    flex: 1;
+    background: white;
+    padding: 20px;
+    border-radius: 0 0 10px 10px;
+    overflow-y: auto;
+    margin-top: 2px;
+    max-height: calc(100vh - 100px); /* Thêm max-height */
+}
+
+/* Grid container cho hình ảnh */
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+/* Style cho từng ảnh trong grid */
+.image-grid img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.image-grid img:hover {
+    transform: scale(1.1);
+}
+
+/* Nút đóng modal */
+.close-modal {
+    position: absolute;
+    top: 1px;
+    right: 0px;
+    background-color: #ff6b6b;
+    color: white;
+    font-size: 2.0rem;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    z-index: 4;
+}
+
+.close-modal:hover {
+    transform: scale(1.2);
+}
+.btn-details {
+    display: inline-block;
+    background-color: #3498db;
+    color: white;
+    padding: 12px 27px;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+    margin-top: 15px;
+    font-weight: 500;
+    font-size: 1.1rem;
+    text-align: center;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-details:hover {
+    background-color: #2980b9;
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Thay đổi class button-container để căn giữa nút */
+.button-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10px;
+    width: 100%;
+    position: absolute;  /* Thêm dòng này */
+    bottom: 15px;       /* Thêm dòng này */
+    left: 0;           /* Thêm dòng này */
+    right: 0;          /* Thêm dòng này */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .image-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .modal-content {
+        width: 95%;
+        height: 95vh;
+    }
+    .btn-details {
+        padding: 8px 18px;
+        font-size: 0.9rem;
+    }
+    .button-container {
+        bottom: 10px; 
+       
+    }
+}
+
+@media (max-width: 480px) {
+   
+    .btn-details {
+        padding: 8px 18px;
+    }
+    .image-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal-header {
+        padding: 15px;
+    }
+    
+    .modal-scrollable-content {
+        padding: 15px;
+    }
+}
+
+
+/* Modal phóng to ảnh toàn màn hình */
+.full-image-modal {
+    display: none; /* Ẩn mặc định */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9); /* Nền mờ tối hơn */
+    z-index: 3000; /* Ưu tiên cao hơn modal ảnh nhỏ */
+    justify-content: center;
+    align-items: center;
+}
+
+/* Ảnh khi phóng to */
+.full-image {
+    max-width: 90%; /* Tối đa chiếm 90% chiều rộng màn hình */
+    max-height: 90%; /* Tối đa chiếm 90% chiều cao */
+    border-radius: 10px; /* Bo góc ảnh */
+    object-fit: contain; /* Giữ nguyên tỷ lệ ảnh */
+    cursor: pointer; /* Con trỏ chỉ tay */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); /* Đổ bóng cho ảnh */
+}
+
+
+        .salon-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            hyphens: auto;
+            max-width: 100%;
+        }
+        .salon-address, .salon-hours {
+            font-size: 0.9rem;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        .salon-address {
+    font-size: 0.9rem;
+    color: #555;
+    margin-bottom: 8px;
+    padding-left: 3px; /* Đẩy địa chỉ sang phải */
+    overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            hyphens: auto;
+            max-width: 100%;
+}
+        .info-item {
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: 30px 1fr; /* Thay đổi từ flexbox sang grid */
+    gap: 10px;
+    
+}
+.icon {
+    color: #3498db;
+    font-size: 1.1rem;
+    text-align: center;
+    grid-column: 1;
+}
+ .icon:first-child {
+   padding-right: 4px; 
+
+}
+        .title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+        .content {
+    grid-column: 2;
+    overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            hyphens: auto;
+}
+        p {
+            margin: 0;
+            color: #555;
+            line-height: 1.5;
+            font-size: 0.85rem;
+        }
+        ul.services-list, ul.features-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    padding-left: 0;
+    margin-top: 4px;
+    list-style-type: none;
+}
+
+ul.services-list li, ul.features-list li {
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+    padding-left: 16px;
+    font-size: 0.85rem;
+    overflow: hidden;
+    white-space: normal;  /* Cho phép xuống dòng */
+    word-wrap: break-word;  /* Tốt cho các trình duyệt cũ */
+    word-break: break-word;  /* Đảm bảo từ dài không bị cắt, tự động xuống dòng */
+    hyphens: auto; /* Tự động ngắt từ khi cần thiết */
+     line-height: 1.4;
+}
+        ul.services-list li::before, ul.features-list li::before {
+            content: "\2022";
+            color: #3498db;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            font-size: 1.05rem;
+            top:-1px; 
+             line-height: 1.4;
+        }
+        .btn-book {
+            display: block;
+            background-color: #3498db;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            margin-top: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+            width: 160px;
+            margin-left: auto;
+            margin-right: auto;
+            font-size: 0.85rem;
+        }
+        .btn-book:hover {
+            background-color: #2980b9;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .info-item {
+        gap: 8px;
+        grid-template-columns: 25px 1fr; /* Điều chỉnh kích thước cột cho mobile */
+    }
+    
+    .content {
+        padding-left: 0;
+    }
+    
+    p {
+        text-align: left;
+        padding-left: 0;
+        text-indent: 0; /* Đảm bảo không có thụt đầu dòng */
+    }
+            .salon-item {
+                flex-direction: row;
+                padding: 10px;
+                gap: 10px;
+                padding-bottom: 50px; 
+            }
+            .image-gallery {
+                width: 120px;
+            }
+            .salon-item img {
+                width: 120px;
+                height: 60px;
+            }
+            .view-all-overlay {
+                height: 60px;
+            }
+            h3 {
+                font-size: 1rem;
+            }
+            /* Cải thiện cách căn chỉnh khi tiêu đề và địa chỉ có thể xuống dòng */
+
+
+           /* Cải thiện cách căn chỉnh khi tiêu đề và địa chỉ có thể xuống dòng */
+           .salon-address, .salon-hours {
+                font-size: 0.7rem;
+            }
+            .title {
+                font-size: 0.75rem;
+                
+            }
+            p {
+                font-size: 0.75rem;
+               
+            }
+            ul.services-list, ul.features-list {
+                grid-template-columns: 1fr;
+                gap : 7px ;
+            }
+            ul.services-list li, ul.features-list li {
+                font-size: 0.65rem;
+            }
+            .info-item .icon {
+                font-size: 0.95rem;
+            }
+            ul.services-list li::before, ul.features-list li::before{
+                font-size: 0.75rem;
+            }
+            .container {
+                padding: 0px 10px; /* Thêm padding trái phải */
+                margin-bottom: 18px;
+    }
+        }
+
+        @media (max-width: 480px) {
+            .image-gallery {
+                width: 100px;
+            }
+            .salon-item img {
+                width: 100px;
+                height: 50px;
+            }
+            .view-all-overlay {
+                height: 50px;
+                font-size: 0.8rem;
+            }
+            ul.services-list li::before, ul.features-list li::before{
+                font-size: 0.75rem;
+            }
+            .container {
+        margin-bottom: 15px; /* Khoảng cách lớn hơn cho màn hình nhỏ */
+        padding: 0px 5px;
+    }
+
+        }
+        @media (max-width: 768px) {
+    .modal-content {
+        width: 95%;
+        height: auto; /* Cho phép chiều cao tự điều chỉnh */
+        min-height: 50vh;
+        margin: 10px 0; /* Thêm margin trên dưới */
+    }
+    
+    .modal-scrollable-content {
+        max-height: calc(100vh - 80px); /* Điều chỉnh cho mobile */
+        padding: 15px; /* Giảm padding */
+    }
+    
+    .modal-header {
+        padding: 15px; /* Giảm padding của header */
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Danh Sách Salon</h1>
+        <div id="salon-list" class="salon-list"></div>
+    </div>
+
+    <script>
+       document.addEventListener('DOMContentLoaded', function() {
+    loadSalons();
+});
+
+
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const districtId = urlParams.get('district_id');
+
+        function loadSalons() {
+            let url = 'get_salon_list.php';
+            if (districtId) {
+                url += `?district_id=${districtId}`;
+            }
+
+            fetch(url)
+                .then(response => response.json())
+                .then(salons => {
+                    const salonList = document.getElementById('salon-list');
+                    salonList.innerHTML = '';
+
+                    if (salons.length === 0) {
+                        salonList.innerHTML = '<p>Không tìm thấy salon nào trong khu vực này.</p>';
+                        return;
+                    }
+
+                    salons.forEach(salon => {
+                        const salonItem = document.createElement('div');
+                        salonItem.classList.add('salon-item');
+                        salonItem.addEventListener('click', () => {
+                            window.location.href = `salon_details.html?salon_id=${salon.id}`;
+                        });
+
+                        const servicesHTML = Array.isArray(salon.service_intro) 
+                            ? `<ul class="services-list">${salon.service_intro.map(service => `<li>${service}</li>`).join('')}</ul>`
+                            : `<p>${salon.service_intro}</p>`;
+
+                        const notableFeaturesHTML = Array.isArray(salon.notable_features) 
+                            ? `<ul class="features-list">${salon.notable_features.map(feature => `<li>${feature}</li>`).join('')}</ul>`
+                            : `<p>${salon.notable_features}</p>`;
+
+                        const imageGalleryHTML = `
+                            <div class="image-gallery">
+                                ${salon.image_url.slice(0, 3).map((image, index) => `
+                                    <img src="${image}" alt="${salon.name} Image ${index + 1}" 
+                                        onclick="showSingleImage('${image}', event)">
+                                `).join('')}
+                                <div class="last-image">
+                                    <img src="${salon.image_url[3]}" alt="${salon.name} Image 4">
+                                    <div class="view-all-overlay" onclick="showAllImages(${salon.id}, event)">
+                                        Xem tất cả
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                       const discountSection = salon.discount ? `
+    <div class="info-item">
+        <i class="icon fas fa-gift"></i>
+        <div class="content">
+            <p class="title">Chương trình khuyến mãi HOT:</p>
+            <ul class="features-list">
+                ${salon.discount.map(discount => `<li>${discount}</li>`).join('')}
+            </ul>
+        </div>
+    </div>
+` : '';
+
+                        salonItem.innerHTML = `
+    ${imageGalleryHTML}
+    <div class="salon-info">
+        <h3>${salon.name}</h3>
+        <div class="salon-address"><i class="icon fas fa-map-marker-alt"></i> <span style="color: black; font-weight: bold;">Địa chỉ:</span> <span style="color: green; font-weight: bold;">${salon.address}</span></div>
+        <div class="salon-hours"><i class="icon fas fa-clock"></i> <span style="color: black; font-weight: bold;">Giờ mở cửa:</span> <span style="color: green; font-weight: bold;">${salon.opening_hours}</span></div>
+        <div style="border-top: 2px solid #3498db; margin: 10px 0;"></div>
+        <div class="info-item">
+            <i class="icon fas fa-cut"></i>
+            <div class="content">
+                <p class="title">Dịch vụ:</p>
+                ${servicesHTML}
+            </div>
+        </div>
+         ${discountSection}  <!-- Thay đổi ở đây -->
+        <div class="info-item">
+            <i class="icon fas fa-star"></i>
+            <div class="content">
+                <p class="title">Điểm nổi bật:</p>
+                ${notableFeaturesHTML}
+            </div>
+        </div>
+        <div class="button-container">
+            <button onclick="window.location.href='salon_details.html?salon_id=${salon.id}'; event.stopPropagation();" class="btn-details">
+                Xem chi tiết
+            </button>
+        </div>
+    </div>
+`;
+                        salonList.appendChild(salonItem);
+                    });
+                })
+                .catch(error => {
+                    console.error('Lỗi khi tải danh sách salon:', error);
+                    document.getElementById('salon-list').innerHTML = '<p>Đã xảy ra lỗi khi tải danh sách salon. Vui lòng thử lại sau.</p>';
+                });
+        }
+
+      // Quản lý trạng thái modal toàn cục
+const modalState = {
+    isFullImageOpen: false,
+    isGalleryOpen: false,
+    currentState: null
+};
+
+// Hàm hiển thị ảnh phóng to
+function showSingleImage(imageUrl, event) {
+    event.stopPropagation();
+    
+    const fullImageModal = document.getElementById('fullImageModal');
+    const fullImage = document.getElementById('fullImage');
+    
+    // Nếu đang ở gallery view, push state mới cho single image
+    if (modalState.isGalleryOpen) {
+        history.pushState({ 
+            type: 'single-image',
+            previousState: 'gallery',
+            imageUrl: imageUrl,
+            fromGallery: true
+        }, '', window.location.href);
+    } else {
+        // Nếu mở trực tiếp từ danh sách
+        history.pushState({ 
+            type: 'single-image',
+            previousState: 'list',
+            imageUrl: imageUrl,
+            fromGallery: false
+        }, '', window.location.href);
+    }
+    
+    fullImage.src = imageUrl;
+    fullImageModal.style.display = 'flex';
+    modalState.isFullImageOpen = true;
+    modalState.currentState = 'single-image';
+}
+
+// Hàm hiển thị gallery
+function showAllImages(salonId, event) {
+    event.stopPropagation();
+    
+    const existingModal = document.querySelector('.image-modal');
+    if (existingModal) existingModal.remove();
+
+    history.pushState({ 
+        type: 'gallery',
+        previousState: 'list',
+        salonId: salonId 
+    }, '', window.location.href);
+    
+    fetch(`get_salon_images.php?salon_id=${salonId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                console.error('Error:', data.error);
+                return;
+            }
+            
+            const modal = document.createElement('div');
+            modal.className = 'image-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button class="close-modal" onclick="closeImageView()">×</button>
+                    </div>
+                    <div class="modal-scrollable-content">
+                        <div class="image-grid">
+                            ${data.images.map(image => 
+                                `<img src="${image}" alt="Salon image" onclick="showSingleImage('${image}', event)">`
+                            ).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            modalState.isGalleryOpen = true;
+            modalState.currentState = 'gallery';
+            
+            modal.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    closeImageView();
+                }
+            });
+        })
+        .catch(error => console.error('Error loading images:', error));
+}
+
+// Hàm đóng modal và xử lý navigation - Đã được cập nhật
+function closeImageView() {
+    const fullImageModal = document.getElementById('fullImageModal');
+    const imageModal = document.querySelector('.image-modal');
+    
+    // Xử lý đóng full image modal
+    if (modalState.isFullImageOpen && fullImageModal) {
+        fullImageModal.style.display = 'none';
+        modalState.isFullImageOpen = false;
+        
+        if (modalState.isGalleryOpen) {
+            // Nếu gallery vẫn đang mở, chỉ đóng ảnh phóng to
+            if (history.state && history.state.type === 'single-image' && history.state.fromGallery) {
+                history.back(); // Quay lại gallery view
+            }
+        } else {
+            // Nếu không có gallery, quay về list view
+            if (history.state && history.state.type === 'single-image') {
+                history.back();
+            }
+        }
+        return; // Thoát khỏi hàm sau khi xử lý đóng ảnh phóng to
+    }
+    
+    // Xử lý đóng gallery modal
+    if (modalState.isGalleryOpen && imageModal) {
+        imageModal.remove();
+        modalState.isGalleryOpen = false;
+        
+        // Chỉ quay lại history nếu không có ảnh phóng to đang mở
+        if (!modalState.isFullImageOpen) {
+            history.back(); // Quay về list view
+        }
+    }
+    
+    modalState.currentState = null;
+}
+
+// Xử lý sự kiện popstate
+window.addEventListener('popstate', function(event) {
+    const fullImageModal = document.getElementById('fullImageModal');
+    const imageModal = document.querySelector('.image-modal');
+    
+    // Nếu không có state hoặc quay về list view
+    if (!event.state || event.state.type === 'list') {
+        if (fullImageModal) fullImageModal.style.display = 'none';
+        if (imageModal) imageModal.remove();
+        modalState.isFullImageOpen = false;
+        modalState.isGalleryOpen = false;
+        modalState.currentState = null;
+        return;
+    }
+    
+    // Xử lý navigation giữa gallery và single image
+    if (event.state.type === 'gallery') {
+        if (fullImageModal) {
+            fullImageModal.style.display = 'none';
+            modalState.isFullImageOpen = false;
+        }
+        modalState.isGalleryOpen = true;
+        modalState.currentState = 'gallery';
+    } else if (event.state.type === 'single-image') {
+        const fullImage = document.getElementById('fullImage');
+        if (fullImage && event.state.imageUrl) {
+            fullImage.src = event.state.imageUrl;
+            fullImageModal.style.display = 'flex';
+            modalState.isFullImageOpen = true;
+            modalState.currentState = 'single-image';
+        }
+    }
+});
+
+// Xử lý click bên ngoài modal để đóng
+window.onclick = function(event) {
+    const fullImageModal = document.getElementById('fullImageModal');
+    const imageModal = document.querySelector('.image-modal');
+    
+    if (event.target === fullImageModal && modalState.isFullImageOpen) {
+        closeImageView();
+    } else if (event.target === imageModal && !modalState.isFullImageOpen) {
+        closeImageView();
+    }
+};
+
+
+    </script>
+   <!-- Modal phóng to ảnh -->
+<div id="fullImageModal" class="full-image-modal">
+    <img id="fullImage" class="full-image" onclick="closeImageView()" />
+</div>
+</body>
+</html>

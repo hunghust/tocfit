@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt Lịch Cắt Tóc</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <style>
+         body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        .booking-container {
+    /* Thay đổi từ width: 95% thành width: 90% để tăng khoảng cách hai bên */
+    width: 90%;
+    max-width: 800px;
+    /* Thêm min-width để đảm bảo container không quá nhỏ trên mobile */
+    min-width: 280px;
+    /* Tăng margin từ 30px lên 40px để có khoảng cách đều các cạnh */
+    margin: 40px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1a365d; /* Màu đậm hơn cho tiêu đề */
+            font-size: 28px;
+            font-weight: 700; /* Đậm hơn */
+            text-transform: uppercase; /* Viết hoa */
+            letter-spacing: 0.5px; /* Tăng khoảng cách chữ */
+            border-bottom: 3px solid #4CAF50; /* Thêm gạch chân */
+            padding-bottom: 10px;
+        }
+
+        label {
+            font-weight: 700; /* Đậm hơn */
+            display: block;
+            margin-bottom: 8px;
+            color: #2c5282; /* Màu xanh đậm hơn */
+            font-size: 16px;
+            text-transform: uppercase; /* Viết hoa */
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 97%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+
+        .services-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .service-item {
+            display: flex;
+            align-items: flex-start; /* Thay đổi từ center thành flex-start */
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            background-color: white;
+            min-height: 45px; /* Thêm chiều cao tối thiểu */
+            height: auto;
+        }
+
+        .service-item:hover {
+            border-color: #4CAF50;
+            background-color: #f5f6fa;
+        }
+
+        .service-item.selected {
+            background-color: #e8f5e9;
+            border-color: #4CAF50;
+        }
+
+        .service-item input[type="checkbox"] {
+            display: none;
+        }
+
+        .service-item label {
+            display: flex;
+            align-items: flex-start; /* Thay đổi từ center thành flex-start */
+            margin: 0;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 500;
+            line-height: 1.4; /* Thêm line-height để văn bản dễ đọc hơn */
+            font-size: 13px;
+            white-space: normal;  /* Cho phép xuống dòng */
+            word-wrap: break-word;  /* Tốt cho các trình duyệt cũ */
+            word-break: break-word;
+            flex: 1; 
+        }
+
+        .checkmark {
+            flex: 0 0 22px; /* Không cho phép checkmark co giãn */
+            width: 22px;
+            height: 22px;
+            margin-right: 10px;
+            margin-top: -2px; /* Căn chỉnh với dòng đầu tiên của text */
+            border: 2px solid #bdc3c7;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            align-self: flex-start; /* Căn trên cùng với dòng đầu tiên của text */
+            
+        }
+
+        .service-item.selected .checkmark {
+            background-color: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .checkmark::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            display: none;
+        }
+
+        .service-item.selected .checkmark::after {
+            display: block;
+        }
+
+        /* Giữ nguyên layout 2 cột cho cả màn hình điện thoại */
+        @media (max-width: 768px) {
+            .booking-container {
+        /* Thay đổi từ width: 87% thành width: 85% để tăng khoảng cách hai bên trên mobile */
+        width: 85%;
+        /* Tăng margin từ 20px lên 30px để có khoảng cách đều các cạnh trên mobile */
+        margin: 30px auto;
+        padding: 20px;
+        /* Đảm bảo min-width phù hợp với màn hình nhỏ */
+        min-width: 250px;
+    }
+
+            .services-container {
+                grid-template-columns: repeat(2, 1fr); /* Giữ nguyên 2 cột */
+                gap: 10px; /* Giảm khoảng cách giữa các item */
+            }
+
+            .service-item {
+                padding: 6px; /* Giảm padding cho màn hình nhỏ */
+                min-height: 40px;
+                height: auto; 
+            }
+
+            /* Điều chỉnh font size cho màn hình nhỏ */
+            .service-item label {
+                font-size: 11px;
+                line-height: 1.3;
+            }
+            .checkmark {
+        flex: 0 0 16px; /* Giảm kích thước checkbox cho màn hình nhỏ */
+        width: 16px;
+        height: 16px;
+        margin-right: 6px;
+        margin-top: -2.5px;
+    }
+    h1 {
+        font-size: 20px; /* Giảm cỡ chữ tiêu đề */
+    }
+
+    label {
+        font-size: 12px; /* Giảm cỡ chữ label cho các trường nhập */
+    }
+
+    input, select {
+        font-size: 14px; /* Giảm cỡ chữ cho input và select */
+        width: 95%;
+    }
+
+    input[type="submit"] {
+        font-size: 16px; /* Giảm cỡ chữ cho nút submit */
+    }
+
+   
+
+   
+        }
+      
+
+        .error-message {
+            color: #e74c3c;
+            display: none;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+   
+            
+           
+        }
+
+        .modal-content {
+            
+    
+    
+            background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 80%;
+    max-width: 500px; /* Thêm max-width để kiểm soát độ rộng tối đa */
+    text-align: center;
+    /* Xóa margin và thêm position để căn giữa tốt hơn */
+    position: relative;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+           
+           
+   
+        }
+       
+
+        .modal h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 27px;
+            
+        }
+
+        .modal p {
+            margin-bottom: 20px;
+            color: #34495e;
+            font-size:18px;
+            
+        }
+
+        .modal button {
+            margin: 10px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 17px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .modal .confirm {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .modal .confirm:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+
+        .modal .cancel {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .modal .cancel:hover {
+            background-color: #d62c2c;
+            transform: scale(1.05);
+        }
+        .service-note {
+    color: red;
+    font-size: 14px;
+    font-weight: normal;
+    margin-bottom: 10px;
+}
+@media (max-width: 768px){
+    .service-note{
+        font-size: 9px;
+    }
+}
+/* Thêm vào phần style */
+.spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.modal .confirm:disabled {
+    background-color: #6cb970;
+    cursor: not-allowed;
+}
+    </style>
+    
+</head>
+<body>
+    <div class="booking-container">
+        <h1 id="page-title">Đặt Lịch Cắt Tóc</h1>
+        <form id="booking-form" action="appointment_management.php" method="post">
+           
+           
+            <label>Chọn dịch vụ:</label>
+            <p class="service-note">- Bạn vui lòng chọn các nhóm dịch vụ muốn thực hiện dưới đây,việc lựa chọn trước này giúp salon có thể dễ dàng hơn trong việc xác nhận lịch đặt của bạn hoặc đưa ra đề nghị điều chỉnh(nếu cần)tới bạn.Khi đến salon bạn sẽ được kiểm tra tóc,tư vấn,trao đổi để từ đó bạn có thể quyết định dịch vụ cụ thể bạn muốn thực hiện. </p>
+            <p class="service-note">- Bạn nhớ lưu ý các chương trình khuyến mãi (nếu có) trước khi lựa chọn để được hưởng ưu đãi nhé!</p>
+            <div id="services-container" class="services-container">
+                <!-- Services will be populated here -->
+            </div>
+
+            <!-- Chọn ngày cắt -->
+            <label for="appointment-date">Chọn ngày cắt:</label>
+            <select id="appointment-date" name="appointment-date" required>
+                <option value="" class="placeholder">Chọn ngày tại đây</option>
+            </select>
+
+            <!-- Chọn giờ cắt -->
+            <label for="appointment-time">Chọn giờ cắt:</label>
+            <select id="appointment-time" name="appointment-time" required>
+                <option value="" class="placeholder">Chọn giờ tại đây</option>
+            </select>
+            <!-- Thêm ngay sau select id="appointment-time" và trước nút submit -->
+<label for="extra-request">Yêu cầu đặc biệt (Thợ cắt, yêu cầu kĩ thuật,...)</label>
+<input type="text" id="extra-request" name="extra_request" placeholder="Nhập yêu cầu của bạn tại đây (nếu có)">
+
+            <!-- Hidden field for salon_id -->
+            <input type="hidden" name="salon_id" id="salon-id" value="">
+            <input type="hidden" name="selected_services" id="selected-service" value="">
+
+            <!-- Nút đặt lịch -->
+            <input type="submit" value="Đặt lịch">
+        </form>
+    </div>
+
+    <!-- Custom confirmation modal -->
+    <div id="confirmation-modal" class="modal">
+        <div class="modal-content">
+            <h2>Xác nhận đặt lịch</h2>
+            <p>Bạn có chắc muốn đặt lịch với những thông tin này?</p>
+            <button id="confirm-button" class="confirm">Xác nhận</button>
+            <button id="cancel-button" class="cancel">Quay lại</button>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('pageshow', function(event) {
+    if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+        window.location.reload(true);
+    }
+});
+
+document.addEventListener('DOMContentLoaded', async function() {
+    // Check session first before loading anything
+    const sessionValid = await checkSession();
+    if (!sessionValid) {
+        window.location.href = 'customer-login.html';
+        return;
+    }
+
+    // Check localStorage
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    const userId = localStorage.getItem('userId');
+
+    if (!isLoggedIn || !userId) {
+        window.location.href = 'customer-login.html';
+        return;
+    }
+
+    // Thêm trường ẩn để gửi customer_id
+    const hiddenCustomerIdInput = document.createElement('input');
+            hiddenCustomerIdInput.type = 'hidden';
+            hiddenCustomerIdInput.name = 'customer_id';
+            hiddenCustomerIdInput.value = userId;
+            document.getElementById('booking-form').appendChild(hiddenCustomerIdInput);
+            // Add periodic session check
+    setInterval(async () => {
+        const sessionValid = await checkSession();
+        if (!sessionValid) {
+            window.location.href = 'customer-login.html';
+        }
+    }, 60000); // Check every minute
+           
+            const urlParams = new URLSearchParams(window.location.search);
+            const salonId = urlParams.get('salon_id');
+
+            if (salonId) {
+                document.getElementById('salon-id').value = salonId;
+
+                fetch(`get_salon_name.php?salon_id=${salonId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const pageTitle = document.getElementById('page-title');
+
+                        if (data && data.name) {
+                            pageTitle.textContent = `Đặt lịch làm tóc tại ${data.name}`;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Lỗi khi tải thông tin salon:', error);
+                    });
+             // Lấy danh sách dịch vụ
+            // Thay thế phần xử lý dịch vụ trong đoạn fetch get_salon_services.php
+            fetch(`get_salon_services.php?salon_id=${salonId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data && data.services) {
+                            const servicesContainer = document.getElementById('services-container');
+                            data.services.forEach((service, index) => {
+                                const serviceDiv = document.createElement('div');
+                                serviceDiv.className = 'service-item';
+                                serviceDiv.innerHTML = `
+                                    <input type="checkbox" id="service-${index}" 
+                                           name="services[]" 
+                                           value="${service.id}" 
+                                           data-duration="${service.duration}">
+                                    <label for="service-${index}">
+                                        <span class="checkmark"></span>
+                                        ${service.name}
+                                    </label>
+                                `;
+                                servicesContainer.appendChild(serviceDiv);
+
+                                const checkbox = serviceDiv.querySelector('input[type="checkbox"]');
+                                checkbox.addEventListener('change', function() {
+                                    serviceDiv.classList.toggle('selected', this.checked);
+                                    
+                                    const selectedServices = Array.from(
+                                        document.querySelectorAll('input[name="services[]"]:checked'))
+                                        .map(cb => ({
+                                            id: cb.value,
+                                            duration: cb.dataset.duration
+                                        }));
+                                    document.getElementById('selected-service').value = 
+                                        JSON.stringify(selectedServices);
+                                });
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Lỗi khi tải danh sách dịch vụ:', error);
+                    });
+            }
+           
+
+            const dateSelect = document.getElementById('appointment-date');
+
+// Lấy ngày hiện tại và chuẩn hóa thời gian về 00:00:00
+const today = new Date();
+today.setHours(0, 0, 0, 0); // Xóa thông tin giờ, phút, giây
+today.setDate(today.getDate() + 1); // Bắt đầu từ ngày mai
+
+// Tính ngày tối đa (2 tuần từ ngày mai) và chuẩn hóa thời gian
+const maxDate = new Date(today);
+maxDate.setDate(today.getDate() + 14); // 2 tuần từ ngày mai
+
+// Tạo danh sách ngày từ ngày mai đến 2 tuần sau
+for (let d = new Date(today); d <= maxDate; d.setDate(d.getDate() + 1)) {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0'); // Tháng từ 0-11 nên cần +1
+    const dd = String(d.getDate()).padStart(2, '0');
+    const formattedDate = `${dd}/${mm}/${yyyy}`; // Định dạng ngày là dd/mm/yyyy
+    const dateOption = new Option(formattedDate, `${yyyy}-${mm}-${dd}`); // Giá trị vẫn giữ nguyên định dạng yyyy-mm-dd
+    dateSelect.add(dateOption);
+}
+
+
+            const timeSelect = document.getElementById('appointment-time');
+            dateSelect.addEventListener('change', function() {
+                // Reset time options when date changes
+                timeSelect.innerHTML = '<option value="" class="placeholder">Chọn giờ tại đây</option>';
+                if (dateSelect.value) {
+                    // Enable time selection
+                    timeSelect.style.pointerEvents = 'auto'; // Allow interaction
+                } else {
+                    // Disable time selection
+                    timeSelect.style.pointerEvents = 'none'; // Prevent interaction
+                }
+            });
+
+           timeSelect.addEventListener('click', function() {
+    if (timeSelect.options.length === 1 && dateSelect.value) {
+        // Lấy giờ mở cửa và giờ đóng cửa từ API
+        fetch(`get_opening_hours.php?salon_id=${salonId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.open_hour && data.close_hour) {
+                    const startHour = parseInt(data.open_hour.split(':')[0]);
+                    const startMinute = parseInt(data.open_hour.split(':')[1]); // Thêm dòng này
+                    const endHour = parseInt(data.close_hour.split(':')[0]);
+                    const endMinute = parseInt(data.close_hour.split(':')[1]);
+                    const interval = 30;
+
+                    timeSelect.innerHTML = '<option value="" class="placeholder">Chọn giờ tại đây</option>';
+
+                    for (let hour = startHour; hour <= endHour; hour++) {
+                        // Xác định số phút bắt đầu cho mỗi giờ
+                        const minMinute = (hour === startHour) ? startMinute : 0; // Thêm dòng này
+                        // Xác định số phút tối đa cho mỗi giờ
+                        const maxMinute = (hour === endHour) ? endMinute : 59;
+                        
+                        for (let minute = minMinute; minute < 60; minute += interval) { // Sửa phần này
+                            // Kiểm tra xem slot thời gian có vượt quá giờ đóng cửa không
+                            if (hour === endHour && minute > maxMinute) {
+                                break;
+                            }
+                            
+                            const timeOption = new Option(
+                                `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
+                                `${hour}:${minute.toString().padStart(2, '0')}`
+                            );
+                            timeSelect.add(timeOption);
+                        }
+                    }
+                } else {
+                    console.error('Không tìm thấy giờ mở cửa hoặc giờ đóng cửa.');
+                }
+            })
+            .catch(error => {
+                console.error('Lỗi khi tải giờ mở cửa và đóng cửa:', error);
+            });
+    }
+});
+
+
+            const form = document.getElementById('booking-form');
+            const confirmationModal = document.getElementById('confirmation-modal');
+            const confirmButton = document.getElementById('confirm-button');
+            const cancelButton = document.getElementById('cancel-button');
+
+            form.addEventListener('submit', function(event) {
+                event.preventDefault(); // Ngăn chặn gửi form ngay lập tức
+                const selectedServices = document.querySelectorAll('input[name="services[]"]:checked');
+    if (selectedServices.length === 0) {
+        showAlert('Vui lòng chọn ít nhất một dịch vụ trước khi đặt lịch.', false);
+        return;
+    }
+                const selectedDate = dateSelect.value; // D/m/y format
+                const selectedTime = timeSelect.value;
+                
+
+                const totalDuration = Array.from(selectedServices)
+                    .reduce((sum, service) => sum + parseInt(service.dataset.duration), 0);
+                
+                // Kiểm tra xem thời gian có bị trùng không
+                fetch('check_time_availability.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        salon_id: salonId,
+                        date: selectedDate,
+                        time: selectedTime,
+                        duration: totalDuration  // Thêm 20 phút buffer
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.is_unavailable) {
+                        showAlert('Thời gian bạn chọn đã hết chỗ, bạn vui lòng điều chỉnh lại nhé', false);
+                    } else if (data.unavailable_full_date) {
+                        showAlert(`Ngày bạn chọn đã hết chỗ, bạn vui lòng chọn ngày khác nhé.`, false);
+                    } else {
+                        confirmationModal.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Lỗi khi kiểm tra lịch:', error);
+                });
+            });
+
+            confirmButton.addEventListener('click', function() {
+                // Thêm spinner và disable nút
+    confirmButton.disabled = true;
+    const originalText = confirmButton.textContent;
+    confirmButton.innerHTML = 'Đang xử lý <span class="spinner"></span>';
+    
+    // Tắt luôn nút Cancel để tránh user click
+    cancelButton.disabled = true;
+    
+    // Submit form và xử lý kết quả
+   
+              
+    
+    
+   
+                form.submit();
+               
+    
+   
+});
+
+            cancelButton.addEventListener('click', function() {
+                confirmationModal.style.display = 'none'; // Đóng hộp thoại xác nhận
+            });
+             
+
+            function showAlert(message, isConfirm) {
+                const alertModal = document.createElement('div');
+                alertModal.classList.add('modal');
+                alertModal.innerHTML = `
+                    <div class="modal-content">
+                        <h2>${isConfirm ? 'Xác nhận' : 'Thông báo'}</h2>
+                        <p>${message}</p>
+                        <button class="cancel">Quay lại</button>
+                    </div>
+                `;
+                document.body.appendChild(alertModal);
+                alertModal.querySelector('.cancel').addEventListener('click', function() {
+                    document.body.removeChild(alertModal);
+                });
+                alertModal.style.display = 'block';
+            }
+        });
+        async function checkSession() {
+    try {
+        const response = await fetch('check_session.php');
+        const data = await response.json();
+        
+        if (!data.customerLoggedIn) {
+            // Clear localStorage if session has expired
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            return false;
+        }
+        
+        return true;
+    } catch (error) {
+        console.error('Error checking session:', error);
+        return false;
+    }
+}
+    </script>
+</body>
+</html>

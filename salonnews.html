@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tin tức Salon</title>
+    <meta name="description" content="Salon làm tóc đẹp Hà Nội(Hoàn Kiếm,Ba Đình,Đống Đa,Hoàng Mai,Thanh Xuân)">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            --accent-color: #e74c3c;
+            --promotion-header-color: #4ebcdd;
+            --text-color: #333;
+            --light-bg: #f8f9fa;
+            --header-height: 80px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--primary-color);
+            padding: 1.5rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .brand-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .brand-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .slogan {
+            font-style: italic;
+            color: #ffd700;
+            font-size: 1rem;
+            margin-top: 0.25rem;
+            text-align: center;
+            font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: calc(var(--header-height) + 6rem) auto 2rem; /* Tăng margin-top lên */
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            text-align: center;
+            color:  #4c79ce;
+            margin-bottom: 3rem;
+            font-size: 2.5rem;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--accent-color);
+        }
+
+        .promotions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 1rem;
+        }
+
+        .promotion-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            position: relative;
+            /* Đơn giản hóa transition, chỉ giữ transform và box-shadow */
+            transition: transform 0.3s ease-out,
+                        box-shadow 0.3s ease-out;
+            /* Tách riêng animation fadeIn khỏi transition */
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .promotion-card:hover {
+            transform: scale(1.05); /* Tăng scale để match với book-btn */
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); /* Tăng shadow để tạo cảm giác nổi */
+            z-index: 2;
+            
+        }
+
+        .promotion-header {
+            background: var(--promotion-header-color);
+            padding: 1.5rem;
+            border-bottom: 3px solid var(--accent-color);
+        }
+
+        .promotion-title {
+            color: var(--text-color);
+            font-size: 1.5rem;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .promotion-content {
+            padding: 1.5rem;
+        }
+
+        .promotion-list {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .promotion-list li {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            position: relative;
+            font-size: 1.1rem;
+        }
+
+        .promotion-list li::before {
+            content: '\f0a4';
+            font-family: 'Font Awesome 6 Free';
+            position: absolute;
+            left: 0;
+            color: var(--accent-color);
+        }
+
+        .book-btn {
+            display: inline-block;
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent-color);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .book-btn:hover {
+            background: #c0392b;
+            transform: scale(1.1); /* Tăng scale khi hover */
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+
+            .brand-name {
+                font-size: 1.8rem;
+            }
+
+            .slogan {
+                font-size: 0.8rem;
+            }
+
+            .page-title {
+                font-size: 1.8rem;
+                margin-bottom: 2rem;
+            }
+
+            .promotions-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                padding: 0.5rem;
+            }
+
+            .promotion-card {
+                margin: 0 0.5rem;
+            }
+
+            .promotion-title {
+                font-size: 1.0rem;
+            }
+
+            .promotion-list li {
+                font-size: 0.75rem;
+            }
+            .promotion-list li::before {
+        font-size: 0.95rem;  /* Tăng kích thước biểu tượng */
+    }
+
+            .book-btn {
+                font-size: 1rem;
+                padding: 0.8rem;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                
+            }
+            to {
+                opacity: 1;
+                
+            }
+        }
+       
+
+       
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="brand-container">
+            <div class="brand-name">TOCFIT</div>
+            <div class="slogan">NEW HAIR NEW LIFE</div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <h1 class="page-title">TIN TỨC CẬP NHẬT</h1>
+        <div class="promotions-grid">
+            <!-- Promotions will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+         document.addEventListener('DOMContentLoaded', function() {
+    loadPromotions();
+});
+
+
+        function redirectToBooking(salonId) {
+            window.location.href = 'salon_details.html?salon_id=' + salonId;
+        }
+
+        function loadPromotions() {
+            fetch('get_salonname&discount.php')
+                .then(response => response.json())
+                .then(data => {
+                    const promotionsGrid = document.querySelector('.promotions-grid');
+                    if (data.salons && data.salons.length > 0) {
+                        data.salons.forEach((salon, index) => {
+                            const promotionCard = document.createElement('div');
+                            promotionCard.classList.add('promotion-card');
+                            promotionCard.style.animationDelay = `${index * 0.1}s`;
+
+                            promotionCard.innerHTML = `
+                                <div class="promotion-header">
+                                    <h2 class="promotion-title">${salon.name}</h2>
+                                </div>
+                                <div class="promotion-content">
+                                    <ul class="promotion-list">
+                                        ${salon.promotions.map(promo => `
+                                            <li>${promo}</li>
+                                        `).join('')}
+                                    </ul>
+                                    <button class="book-btn" onclick="redirectToBooking(${salon.id})">
+                                        Đặt Lịch Ngay
+                                    </button>
+                                </div>
+                            `;
+
+                            promotionsGrid.appendChild(promotionCard);
+                        });
+                    } else {
+                        const noPromotionMsg = document.createElement('div');
+                        noPromotionMsg.style.textAlign = 'center';
+                        noPromotionMsg.style.gridColumn = '1 / -1';
+                        noPromotionMsg.innerHTML = `
+                            <p style="font-size: 1.2rem; color: #666; margin: 2rem 0;">
+                                Hiện tại chưa có tin tức cập nhật mới.
+                                <br>Vui lòng quay lại sau!
+                            </p>
+                        `;
+                        promotionsGrid.appendChild(noPromotionMsg);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching promotions:', error);
+                    const errorMsg = document.createElement('div');
+                    errorMsg.style.textAlign = 'center';
+                    errorMsg.style.gridColumn = '1 / -1';
+                    errorMsg.innerHTML = `
+                        <p style="font-size: 1.2rem; color: var(--accent-color); margin: 2rem 0;">
+                            Đã xảy ra lỗi khi tải dữ liệu.
+                            <br>Vui lòng thử lại sau!
+                        </p>
+                    `;
+                    document.querySelector('.promotions-grid').appendChild(errorMsg);
+                });
+        }
+
+       
+    </script>
+</body>
+</html>

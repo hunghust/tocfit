@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat với HAIRCONNECT</title>
+    <style>
+        /* Styles for the chat box */
+        #chatbox {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 300px;
+            background-color: #f1f1f1;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        #chat-header {
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        #chat-content {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+
+        #userInput {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        #chat-trigger {
+            cursor: pointer;
+            color: #007bff;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Trang Chat với HAIRCONNECT</h1>
+    
+    <!-- Link to open chat -->
+    <a href="javascript:void(0)" id="chat-trigger">Chat với HAIRCONNECT</a>
+
+    <!-- Chatbox -->
+    <div id="chatbox">
+        <div id="chat-header">HAIRCONNECT</div>
+        <div id="chat-content">
+            <p>Xin chào, HAIRCONNECT có thể giúp gì cho bạn?</p>
+        </div>
+        <input type="text" id="userInput" placeholder="Nhập câu hỏi của bạn..." onkeypress="handleInput(event)">
+    </div>
+
+    <script>
+        // Function to open the chatbox
+        document.getElementById('chat-trigger').onclick = function() {
+            document.getElementById('chatbox').style.display = 'block';
+        };
+
+        // Function to handle user input
+        function handleInput(event) {
+            if (event.key === 'Enter') {
+                var userInput = document.getElementById('userInput').value;
+                var chatContent = document.getElementById('chat-content');
+
+                if (userInput) {
+                    // Display user's message
+                    var userMessage = document.createElement('p');
+                    userMessage.textContent = 'Bạn: ' + userInput;
+                    chatContent.appendChild(userMessage);
+
+                    // Display automated response (you can change this part to include your actual response)
+                    var replyMessage = document.createElement('p');
+                    replyMessage.textContent = 'HAIRCONNECT sẽ trả lời bạn sớm nhất.';
+                    chatContent.appendChild(replyMessage);
+
+                    // Clear input field
+                    document.getElementById('userInput').value = '';
+
+                    // Scroll to the bottom of the chat
+                    chatContent.scrollTop = chatContent.scrollHeight;
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>

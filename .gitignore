@@ -1,0 +1,19 @@
+# Dependencies (Render sẽ tự cài qua composer install trong Dockerfile)
+/vendor/
+
+# Environment variables (chứa credentials)
+.env
+
+# Database dump
+*.sql
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

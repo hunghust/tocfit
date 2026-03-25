@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Khách hàng</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.header-logo {
+    color: white;
+    font-size: 2.2rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-container {
+    max-width: 400px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #555;
+}
+
+input {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+button {
+    width: 100%;
+    padding: 1rem;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+button:hover {
+    background: #45a049;
+}
+
+button:disabled {
+    background: #cccccc;
+    cursor: not-allowed;
+}
+
+.auth-links {
+    margin-top: 1.5rem;
+    text-align: center;
+}
+
+.auth-links a {
+    color: #4CAF50;
+    text-decoration: none;
+}
+
+.auth-links a:hover {
+    text-decoration: underline;
+}
+
+.error-message {
+    color: #ff4444;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    text-align: center;
+    display: none;
+}
+
+.loader {
+    display: none;
+    border: 3px solid #f3f3f3;
+    border-radius: 50%;
+    border-top: 3px solid #4CAF50;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+    margin: 10px auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: white;
+    margin: 15% auto;
+    padding: 2rem;
+    border-radius: 10px;
+    max-width: 400px;
+    position: relative;
+}
+
+.close {
+    position: absolute;
+    right: 0.5rem;
+    top: 0rem;
+    font-size: 2.3rem;
+    cursor: pointer;
+    color: #000000;
+    transition: color 0.3s ease, transform 0.2s ease;
+    opacity: 0.6;
+}
+
+.close:hover {
+    color: #000000;
+    opacity: 1;
+    transform: scale(1.2);
+}
+
+.form-container {
+    display: none;
+}
+
+.form-container.active {
+    display: block;
+}
+
+#passwordMatchMessage {
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    display: none;
+}
+
+#passwordMatchMessage.match {
+    color: #4CAF50;
+}
+
+#passwordMatchMessage.mismatch {
+    color: #ff4444;
+}
+
+.otp-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 1rem;
+}
+
+.otp-buttons button {
+    flex: 1;
+}
+
+#resendOtpButton {
+    background: #666;
+}
+
+#resendOtpButton:hover {
+    background: #555;
+}
+
+@media (max-width: 768px) {
+    .auth-container {
+        margin: 1rem;
+        padding: 1.5rem;
+    }
+    
+    .modal-content {
+        margin: 0;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .otp-buttons {
+        flex-direction: column;
+    }
+
+    .auth-links {
+        font-size: 0.85rem;  /* Giảm kích thước chữ cho auth-links trên mobile */
+    }
+    h1{
+        font-size: 1.8rem;
+    }
+}
+
+@media (max-width: 320px) {
+    .close {
+        right: 0.2rem;
+        top: 0rem;
+        font-size: 2rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="header-logo">TOCFIT</a>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm" class="auth-container form-container active">
+        <h1>Đăng nhập</h1>
+        <form onsubmit="return handleLogin(event)">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" required>
+            </div>
+            <div id="loginErrorMessage" class="error-message"></div>
+            <button type="submit" id="loginButton">Đăng nhập</button>
+            <div id="loginLoader" class="loader"></div>
+        </form>
+        <div class="auth-links">
+            <p>Chưa có tài khoản? <a href="customer-register.html">Đăng ký ngay</a></p>
+            <p><a href="#" onclick="showForgotPasswordForm(); return false;">Quên mật khẩu?</a></p>
+        </div>
+    </div>
+
+    <!-- Forgot Password Form -->
+    <div id="forgotPasswordForm" class="auth-container form-container">
+        <h1>Quên mật khẩu</h1>
+        <form onsubmit="return handleForgotPassword(event)">
+            <div class="form-group">
+                <label for="forgotEmail">Email đã đăng ký</label>
+                <input type="email" id="forgotEmail" required>
+            </div>
+            <div class="form-group">
+                <label for="forgotPhone">Số điện thoại đã đăng ký</label>
+                <input type="tel" id="forgotPhone" required>
+            </div>
+            <div id="forgotErrorMessage" class="error-message"></div>
+            <button type="submit" id="forgotButton">Xác thực</button>
+            <div id="forgotLoader" class="loader"></div>
+        </form>
+        <div class="auth-links">
+            <p><a href="#" onclick="showLoginForm(); return false;">Quay lại đăng nhập</a></p>
+        </div>
+    </div>
+
+    <!-- OTP Verification Modal -->
+    <div id="otpModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeOtpModal()">&times;</span>
+            <h1>Xác thực OTP</h1>
+            <form onsubmit="return handleOtpVerification(event)">
+                <div class="form-group">
+                    <label for="otpInput">Nhập mã OTP đã được gửi đến email của bạn</label>
+                    <input type="text" id="otpInput" required maxlength="6">
+                </div>
+                <div id="otpErrorMessage" class="error-message"></div>
+                <div class="otp-buttons">
+                    <button type="submit" id="otpButton">Xác thực</button>
+                    <button type="button" id="resendOtpButton" onclick="handleResendOtp()">Gửi lại OTP</button>
+                </div>
+                <div id="otpLoader" class="loader"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset Password Form -->
+    <div id="resetPasswordForm" class="auth-container form-container">
+        <h1>Cấp lại mật khẩu</h1>
+        <form onsubmit="return handleResetPassword(event)">
+            <div class="form-group">
+                <label for="newPassword">Mật khẩu mới</label>
+                <input type="password" id="newPassword" required minlength="6">
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Xác nhận mật khẩu</label>
+                <input type="password" id="confirmPassword" required minlength="6">
+            </div>
+            <div id="passwordMatchMessage"></div>
+            <div id="resetErrorMessage" class="error-message"></div>
+            <button type="submit" id="resetButton">Xác thực mật khẩu mới</button>
+            <div id="resetLoader" class="loader"></div>
+        </form>
+    </div>
+
+    <script>
+      // Utility functions
+function showLoader(formId) {
+    document.querySelector(`#${formId} .loader`).style.display = 'block';
+    document.querySelector(`#${formId} button`).disabled = true;
+}
+
+function hideLoader(formId) {
+    document.querySelector(`#${formId} .loader`).style.display = 'none';
+    document.querySelector(`#${formId} button`).disabled = false;
+}
+
+function showError(formId, message) {
+    const errorDiv = document.querySelector(`#${formId} .error-message`);
+    errorDiv.textContent = message;
+    errorDiv.style.display = 'block';
+    setTimeout(() => {
+        errorDiv.style.display = 'none';
+    }, 3000);
+}
+
+// Form visibility functions
+function showForm(formId) {
+    document.querySelectorAll('.form-container').forEach(form => {
+        form.classList.remove('active');
+    });
+    document.getElementById(formId).classList.add('active');
+}
+
+function showLoginForm() {
+    showForm('loginForm');
+}
+
+function showForgotPasswordForm() {
+    showForm('forgotPasswordForm');
+}
+
+function showResetPasswordForm() {
+    showForm('resetPasswordForm');
+}
+
+// Modal functions
+function showOtpModal() {
+    document.getElementById('otpModal').style.display = 'block';
+}
+
+function closeOtpModal() {
+    document.getElementById('otpModal').style.display = 'none';
+    document.getElementById('otpInput').value = '';
+}
+
+async function handleResendOtp() {
+    const email = sessionStorage.getItem('resetEmail');
+    if (!email) {
+        alert('Không tìm thấy email');
+        return;
+    }
+
+    // Show loader on resend button
+    const resendButton = document.getElementById('resendOtpButton');
+    const otpLoader = document.getElementById('otpLoader');
+    resendButton.disabled = true;
+    otpLoader.style.display = 'block';
+
+    try {
+        const formData = new FormData();
+        formData.append('email', email);
+        
+        const response = await fetch('send_otp_resetpass.php', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        // Hide loader
+        otpLoader.style.display = 'none';
+        
+        if (data.success) {
+            // Show alert and re-enable button after user confirms
+            alert('Mã OTP mới đã được gửi đến email của bạn!');
+            resendButton.disabled = false;
+        } else {
+            throw new Error(data.message || 'Không thể gửi lại OTP');
+        }
+    } catch (error) {
+        // Hide loader and show error alert
+        otpLoader.style.display = 'none';
+        resendButton.disabled = false;
+        alert(error.message || 'Có lỗi xảy ra. Vui lòng thử lại sau.');
+    }
+}
+
+function handleLogin(event) {
+    event.preventDefault();
+    
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    if (!validateEmail(email)) {
+        alert('Email không hợp lệ');
+        return false;
+    }
+
+    if (password.length < 6) {
+        alert('Mật khẩu phải có ít nhất 6 ký tự');
+        return false;
+    }
+
+    showLoader('loginForm');
+
+    fetch('customer_login.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({ email, password })
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoader('loginForm');
+        if (data.success) {
+            localStorage.setItem('userType', 'customer');
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('userName', data.user.name);
+            localStorage.setItem('userEmail', data.user.email);
+            localStorage.setItem('userId', data.user.id);
+            window.location.replace('index.html');
+        } else {
+            alert(data.message || 'Email hoặc mật khẩu không đúng');
+        }
+    })
+    .catch(error => {
+        hideLoader('loginForm');
+        alert('Có lỗi xảy ra. Vui lòng thử lại sau.');
+    });
+
+    return false;
+}
+
+function handleForgotPassword(event) {
+    event.preventDefault();
+    
+    const email = document.getElementById('forgotEmail').value.trim();
+    const phone = document.getElementById('forgotPhone').value.trim();
+
+    if (!email || !phone) {
+        alert('Vui lòng điền đầy đủ thông tin');
+        return false;
+    }
+
+    showLoader('forgotPasswordForm');
+
+    const formData = new FormData();
+    formData.append('email', email);
+    formData.append('phone', phone);
+
+    fetch('verify_customer_cre.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            sessionStorage.setItem('resetEmail', email);
+            
+            const otpFormData = new FormData();
+            otpFormData.append('email', email);
+            
+            return fetch('send_otp_resetpass.php', {
+                method: 'POST',
+                body: otpFormData
+            });
+        } else {
+            throw new Error(data.message || 'Thông tin không chính xác');
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoader('forgotPasswordForm');
+        if (data.success) {
+            showOtpModal();
+        } else {
+            throw new Error(data.message || 'Không thể gửi OTP');
+        }
+    })
+    .catch(error => {
+        hideLoader('forgotPasswordForm');
+        alert(error.message || 'Có lỗi xảy ra. Vui lòng thử lại sau.');
+    });
+
+    return false;
+}
+
+function handleOtpVerification(event) {
+    event.preventDefault();
+    
+    const otp = document.getElementById('otpInput').value;
+    const email = sessionStorage.getItem('resetEmail');
+
+    if (!otp || otp.length !== 6) {
+        alert('Mã OTP phải có 6 chữ số');
+        return false;
+    }
+
+    showLoader('otpModal');
+
+    fetch('verify_otp_salon.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: `otp=${otp}&email=${email}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoader('otpModal');
+        if (data.success) {
+            closeOtpModal();
+            showResetPasswordForm();
+        } else {
+            alert(data.message || 'Mã OTP không chính xác');
+        }
+    })
+    .catch(error => {
+        hideLoader('otpModal');
+        alert('Có lỗi xảy ra. Vui lòng thử lại sau.');
+    });
+
+    return false;
+}
+
+function handleResetPassword(event) {
+    event.preventDefault();
+    
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const email = sessionStorage.getItem('resetEmail');
+
+    if (newPassword.length < 6) {
+        alert('Mật khẩu phải có ít nhất 6 ký tự');
+        return false;
+    }
+
+    if (newPassword !== confirmPassword) {
+        alert('Mật khẩu không khớp');
+        return false;
+    }
+
+    showLoader('resetPasswordForm');
+
+    fetch('update_customer_password.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            email: email,
+            password: newPassword
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoader('resetPasswordForm');
+        if (data.success) {
+            sessionStorage.removeItem('resetEmail');
+            alert('Mật khẩu đã được cập nhật thành công');
+            showLoginForm();
+        } else {
+            throw new Error(data.message || 'Không thể cập nhật mật khẩu');
+        }
+    })
+    .catch(error => {
+        hideLoader('resetPasswordForm');
+        alert(error.message || 'Có lỗi xảy ra. Vui lòng thử lại sau.');
+    });
+
+    return false;
+}
+
+// Validation functions
+function validateEmail(email) {
+    email = email.trim();
+    
+    if (email.length < 5) return false;
+    
+    if (!email.includes('@') || !email.includes('.')) return false;
+    
+    const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email);
+}
+
+// Modified phone validation to only check if input contains numbers
+function validatePhone(phone) {
+    return /^\d+$/.test(phone.trim());
+}
+
+// Password match check
+document.getElementById('confirmPassword').addEventListener('input', function() {
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = this.value;
+    const messageDiv = document.getElementById('passwordMatchMessage');
+    
+    if (confirmPassword) {
+        messageDiv.style.display = 'block';
+        if (newPassword === confirmPassword) {
+            messageDiv.textContent = 'Mật khẩu khớp';
+            messageDiv.className = 'match';
+        } else {
+            messageDiv.textContent = 'Mật khẩu không khớp';
+            messageDiv.className = 'mismatch';
+        }
+    } else {
+        messageDiv.style.display = 'none';
+    }
+});
+
+// Initial setup
+document.addEventListener('DOMContentLoaded', function() {
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    if (isLoggedIn === 'true') {
+        window.location.replace('index.html');
+    }
+});
+
+window.addEventListener('pageshow', function(event) {
+    if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+        window.location.reload(true);
+    }
+});
+
+history.scrollRestoration = "manual";
+window.onload = function() {
+    window.scrollTo(0, 0);
+};
+    </script>
+</body>
+</html>

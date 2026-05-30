@@ -11,31 +11,48 @@ class Database {
         ];
     }
 
-    // Kết nối MySQLi
+    // Auto-detect SSL CA cert path
+    private static function getSSLCA() {
+        $ssl_ca = getenv('DB_SSL_CA');
+        if ($ssl_ca) return $ssl_ca;
+        // Auto-detect trên Linux (Docker/Render)
+        if (file_exists('/etc/ssl/certs/ca-certificates.crt')) {
+            return '/etc/ssl/certs/ca-certificates.crt';
+        }
+        return null;
+    }
+
+    // Kết nối MySQLi (SSL phải set TRƯỚC khi connect)
     public static function getConnection() {
         $config = self::getConfig();
+        $ssl_ca = self::getSSLCA();
         
-        $conn = new mysqli(
-            $config['host'], 
-            $config['username'], 
-            $config['password'], 
+        $conn = mysqli_init();
+        $conn->options(MYSQLI_OPT_CONNECT_TIMEOUT, 10);
+        
+        // Set SSL TRƯỚC khi kết nối
+        if ($ssl_ca) {
+            $conn->ssl_set(NULL, NULL, $ssl_ca, NULL, NULL);
+        }
+        
+        // Kết nối
+        $conn->real_connect(
+            $config['host'],
+            $config['username'],
+            $config['password'],
             $config['dbname'],
-            (int)$config['port']
+            (int)$config['port'],
+            null,
+            $ssl_ca ? MYSQLI_CLIENT_SSL : 0
         );
-        
-        // Thiết lập charset
-        $conn->set_charset("utf8mb4");
-        $conn->query("SET NAMES utf8mb4 COLLATE utf8mb4_general_ci");
         
         if ($conn->connect_error) {
             die("Kết nối thất bại: " . $conn->connect_error);
         }
         
-        // Hỗ trợ SSL cho TiDB Cloud
-        $ssl_ca = getenv('DB_SSL_CA');
-        if ($ssl_ca) {
-            $conn->ssl_set(NULL, NULL, $ssl_ca, NULL, NULL);
-        }
+        // Thiết lập charset
+        $conn->set_charset("utf8mb4");
+        $conn->query("SET NAMES utf8mb4 COLLATE utf8mb4_general_ci");
         
         return $conn;
     }
@@ -43,6 +60,7 @@ class Database {
     // Kết nối PDO
     public static function getPDO() {
         $config = self::getConfig();
+        $ssl_ca = self::getSSLCA();
         
         $dsn = "mysql:host=" . $config['host'] . 
                ";port=" . $config['port'] . 
@@ -56,8 +74,7 @@ class Database {
             PDO::ATTR_EMULATE_PREPARES => false
         );
         
-        // Hỗ trợ SSL cho TiDB Cloud
-        $ssl_ca = getenv('DB_SSL_CA');
+        // SSL cho TiDB Cloud
         if ($ssl_ca) {
             $options[PDO::MYSQL_ATTR_SSL_CA] = $ssl_ca;
             $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;

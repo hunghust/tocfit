@@ -1,10 +1,11 @@
 FROM php:8.2-apache
 
-# Cài đặt thư viện hệ thống cần thiết cho google/apiclient
+# Cài đặt thư viện hệ thống (thêm ca-certificates cho SSL TiDB)
 RUN apt-get update && apt-get install -y \
     libzip-dev \
     libcurl4-openssl-dev \
     unzip \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 # Cài đặt các extension PHP cần thiết
@@ -28,10 +29,9 @@ COPY . /var/www/html/
 # Set quyền cho Apache
 RUN chown -R www-data:www-data /var/www/html
 
-# Mở port (Render sẽ tự gán PORT)
-EXPOSE 80
-
 # Cấu hình Apache để listen trên PORT từ env variable (Render yêu cầu)
 RUN sed -i 's/80/${PORT}/g' /etc/apache2/sites-available/000-default.conf /etc/apache2/ports.conf
+
+EXPOSE 10000
 
 CMD ["apache2-foreground"]

@@ -1,7 +1,14 @@
 FROM php:8.2-apache
 
+# Cài đặt thư viện hệ thống cần thiết cho google/apiclient
+RUN apt-get update && apt-get install -y \
+    libzip-dev \
+    libcurl4-openssl-dev \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+
 # Cài đặt các extension PHP cần thiết
-RUN docker-php-ext-install mysqli pdo pdo_mysql
+RUN docker-php-ext-install mysqli pdo pdo_mysql zip curl
 
 # Bật mod_rewrite cho Apache
 RUN a2enmod rewrite
